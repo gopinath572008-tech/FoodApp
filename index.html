@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FoodExpress - Fast & Delicious Online Food Delivery</title>
+  <meta name="description" content="Order food online from top restaurants near you. Fast delivery, live map tracking, exciting coupons, and delicious food delivered hot to your doorstep!">
+  <meta name="keywords" content="food delivery, swiggy clone, zomato clone, pizza, biryani, burger, online food, foodexpress">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            orange: {
+              50: '#FFF5F0',
+              100: '#FFEBE0',
+              200: '#FFD7C2',
+              300: '#FFB085',
+              400: '#FF8847',
+              500: '#FF5200',
+              600: '#E04800',
+              700: '#B83700',
+              800: '#942E04',
+              900: '#782808'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- FontAwesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col antialiased transition-colors duration-300">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-20 right-5 z-50 flex flex-col gap-3 max-w-sm pointer-events-none"></div>
+
+  <!-- Header / Navbar -->
+  <header class="sticky top-0 z-40 glass-header border-b border-slate-200/60 dark:border-slate-800 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      
+      <!-- Brand Logo & Location -->
+      <div class="flex items-center gap-6">
+        <a href="#home" class="flex items-center gap-2 group">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-orange-600 to-rose-500 flex items-center justify-center text-white text-xl font-black shadow-lg shadow-orange-500/30 transform group-hover:scale-105 transition">
+            <i class="fa-solid fa-motorcycle"></i>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-black text-2xl tracking-tight text-slate-900 dark:text-white group-hover:text-orange-500 transition">Food<span class="text-orange-500">Express</span></span>
+            <span class="text-[10px] font-bold text-slate-400 -mt-1 tracking-widest uppercase">DELIVERY</span>
+          </div>
+        </a>
+
+        <!-- Location Dropdown -->
+        <div class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer hover:bg-orange-50 dark:hover:bg-slate-700 transition">
+          <i class="fa-solid fa-location-dot text-orange-500 text-sm"></i>
+          <span class="truncate max-w-[160px]">Indiranagar, Bengaluru</span>
+          <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+        </div>
+      </div>
+
+      <!-- Global Search Bar -->
+      <div class="hidden md:flex flex-1 max-w-md relative">
+        <div class="relative w-full">
+          <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input id="global-search-input" type="text" placeholder="Search for food, restaurants, or cuisines..." class="w-full pl-11 pr-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-orange-500 dark:focus:border-orange-500 text-xs font-semibold text-slate-800 dark:text-white outline-none transition shadow-inner">
+        </div>
+        <!-- Autocomplete Suggestions -->
+        <div id="search-autocomplete" class="hidden absolute left-0 right-0 top-12 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-100 dark:border-slate-800 p-2 z-50"></div>
+      </div>
+
+      <!-- Navigation & Actions -->
+      <div class="flex items-center gap-3">
+        <!-- Dashboard Switcher Menu -->
+        <div class="relative group">
+          <button class="px-3 py-2 rounded-xl text-xs font-extrabold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-[#0F172A] fa-bars-progress text-orange-500"></i> Dashboards <i class="fa-solid fa-chevron-down text-[9px]"></i>
+          </button>
+          <div class="absolute right-0 top-10 hidden group-hover:block w-48 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-100 dark:border-slate-700 p-2 z-50">
+            <a href="#admin-dashboard" class="block px-3 py-2 rounded-xl text-xs font-bold hover:bg-orange-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">Admin Dashboard</a>
+            <a href="#restaurant-dashboard" class="block px-3 py-2 rounded-xl text-xs font-bold hover:bg-orange-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">Restaurant Desk</a>
+            <a href="#delivery-dashboard" class="block px-3 py-2 rounded-xl text-xs font-bold hover:bg-orange-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">Delivery Partner</a>
+          </div>
+        </div>
+
+        <!-- Dark Mode Toggle -->
+        <button onclick="App.toggleTheme()" class="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-orange-50 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-amber-400 transition shadow-sm">
+          <i class="fa-solid fa-moon dark:hidden text-sm"></i>
+          <i class="fa-solid fa-sun hidden dark:block text-sm"></i>
+        </button>
+
+        <!-- Profile Nav Button -->
+        <button id="user-nav-btn" onclick="App.openAuthModal()" class="px-3.5 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-orange-50 dark:hover:bg-slate-700 text-xs font-extrabold text-slate-800 dark:text-white flex items-center gap-2 transition shadow-sm">
+          <i class="fa-regular fa-user text-orange-500 text-sm"></i>
+          <span id="user-nav-name" class="hidden sm:inline">Alex Morgan</span>
+        </button>
+
+        <!-- Cart Button -->
+        <button onclick="App.toggleCartDrawer()" class="relative px-4 py-2.5 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-500 text-white text-xs font-black flex items-center gap-2 shadow-lg shadow-orange-500/25 hover:brightness-110 transition active:scale-95">
+          <i class="fa-solid fa-cart-shopping text-sm"></i>
+          <span class="hidden sm:inline">Cart</span>
+          <span class="cart-count-badge hidden bg-white text-orange-600 px-2 py-0.5 rounded-full text-[10px] font-black">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN VIEWS WRAPPER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- 1. HOME VIEW -->
+    <div id="view-home" class="view-container space-y-12">
+      <!-- Hero Banner -->
+      <div class="relative bg-gradient-to-r from-orange-600 via-orange-500 to-rose-600 rounded-3xl p-8 lg:p-12 text-white shadow-2xl overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8">
+        <div class="relative z-10 max-w-xl space-y-4">
+          <span class="bg-white/20 backdrop-blur-md text-white font-extrabold text-xs px-4 py-1.5 rounded-full uppercase tracking-wider inline-flex items-center gap-2">
+            <i class="fa-solid fa-bolt text-amber-300"></i> Superfast Delivery in 20 Mins
+          </span>
+          <h1 class="text-3xl sm:text-5xl font-black leading-tight tracking-tight">
+            Delicious Food Delivered Warm To Your Doorstep!
+          </h1>
+          <p class="text-orange-100 text-sm sm:text-base font-medium">
+            Explore 1,000+ top restaurants, artisanal pizzas, authentic biryanis, gourmet burgers & desserts.
+          </p>
+
+          <div class="pt-2 flex flex-col sm:flex-row gap-3">
+            <a href="#restaurants" class="bg-white text-orange-600 hover:bg-orange-50 px-8 py-3.5 rounded-2xl font-black text-sm text-center shadow-xl transition transform hover:-translate-y-0.5">
+              Explore Restaurants
+            </a>
+            <button onclick="App.copyCouponCode('WELCOME50')" class="bg-orange-700/40 hover:bg-orange-700/60 backdrop-blur-md text-white px-6 py-3.5 rounded-2xl font-bold text-sm text-center border border-white/20 transition">
+              Claim 50% OFF Coupon
+            </button>
+          </div>
+        </div>
+
+        <div class="relative w-full md:w-96 h-64 lg:h-80 rounded-2xl overflow-hidden shadow-2xl border-4 border-white/20">
+          <img src="assets/images/hero_food_banner_1785858420394.png" class="w-full h-full object-cover animate-float" alt="Food Spread">
+        </div>
+      </div>
+
+      <!-- Categories Section -->
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-extrabold text-2xl text-slate-800 dark:text-white flex items-center gap-2">
+            <i class="fa-solid fa-fire text-orange-500"></i> What's on your mind?
+          </h2>
+        </div>
+        <div id="home-categories-list" class="flex gap-4 overflow-x-auto no-scrollbar pb-2"></div>
+      </div>
+
+      <!-- Offers & Coupons Slider -->
+      <div>
+        <h2 class="font-extrabold text-2xl text-slate-800 dark:text-white mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-percent text-orange-500"></i> Top Offers & Coupons
+        </h2>
+        <div id="home-offers-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+
+      <!-- Popular Restaurants Section -->
+      <div>
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h2 class="font-extrabold text-2xl text-slate-800 dark:text-white">Popular Restaurants Near You</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Handpicked top rated places in Indiranagar</p>
+          </div>
+          <a href="#restaurants" class="text-xs font-extrabold text-orange-500 hover:underline">View All →</a>
+        </div>
+        <div id="home-restaurants-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+
+      <!-- Trending Dishes Section -->
+      <div>
+        <h2 class="font-extrabold text-2xl text-slate-800 dark:text-white mb-6">Trending Dishes This Week</h2>
+        <div id="home-dishes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+
+      <!-- Why Choose Us -->
+      <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-3xl p-8 lg:p-12 shadow-2xl">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <h2 class="font-extrabold text-3xl">Why Choose FoodExpress?</h2>
+          <p class="text-slate-400 text-xs mt-2">Experience India's fastest and most reliable food delivery ecosystem.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+          <div class="p-6 bg-slate-800/60 rounded-2xl border border-slate-700/60">
+            <div class="w-16 h-16 rounded-full bg-orange-500/20 text-orange-400 text-2xl font-bold flex items-center justify-center mx-auto mb-4">
+              <i class="fa-solid fa-truck-fast"></i>
+            </div>
+            <h3 class="font-bold text-lg">Lightning Fast Delivery</h3>
+            <p class="text-xs text-slate-400 mt-2">Our rider fleet ensures your food reaches you piping hot in under 30 minutes.</p>
+          </div>
+
+          <div class="p-6 bg-slate-800/60 rounded-2xl border border-slate-700/60">
+            <div class="w-16 h-16 rounded-full bg-orange-500/20 text-orange-400 text-2xl font-bold flex items-center justify-center mx-auto mb-4">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h3 class="font-bold text-lg">Strict Quality Check</h3>
+            <p class="text-xs text-slate-400 mt-2">Only certified 4+ star hygiene rated restaurants listed on our platform.</p>
+          </div>
+
+          <div class="p-6 bg-slate-800/60 rounded-2xl border border-slate-700/60">
+            <div class="w-16 h-16 rounded-full bg-orange-500/20 text-orange-400 text-2xl font-bold flex items-center justify-center mx-auto mb-4">
+              <i class="fa-solid fa-map-location-dot"></i>
+            </div>
+            <h3 class="font-bold text-lg">Live Map Tracking</h3>
+            <p class="text-xs text-slate-400 mt-2">Track your delivery partner live on map from kitchen dispatch to door.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 2. RESTAURANT LISTING VIEW -->
+    <div id="view-restaurants" class="view-container hidden space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 class="font-extrabold text-3xl text-slate-800 dark:text-white">All Restaurants</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Discover delicious meals from local favorites</p>
+        </div>
+
+        <!-- Filter Badges -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="App.toggleFilter('pureVeg')" class="px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-orange-50 transition">
+            🌱 Pure Veg
+          </button>
+          <button onclick="App.toggleFilter('rating4Plus')" class="px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-orange-50 transition">
+            ★ Rating 4.5+
+          </button>
+          <button onclick="App.toggleFilter('fastDelivery')" class="px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-orange-50 transition">
+            ⚡ Fast Delivery (<25m)
+          </button>
+        </div>
+      </div>
+
+      <div id="restaurant-list-grid" class="space-y-4"></div>
+    </div>
+
+    <!-- 3. RESTAURANT DETAIL VIEW -->
+    <div id="view-restaurant-detail" class="view-container hidden space-y-8">
+      <!-- Restaurant Banner Header -->
+      <div class="relative h-64 lg:h-80 rounded-3xl overflow-hidden shadow-2xl">
+        <img id="rest-detail-banner" src="" class="w-full h-full object-cover">
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/50 to-transparent"></div>
+        <div class="absolute bottom-6 left-6 right-6 text-white flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <h1 id="rest-detail-name" class="font-black text-3xl md:text-4xl"></h1>
+            <p id="rest-detail-cuisines" class="text-sm text-slate-300 mt-1"></p>
+            <p id="rest-detail-address" class="text-xs text-slate-400 mt-1"></p>
+          </div>
+          <div class="flex items-center gap-4 bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/20">
+            <div>
+              <span id="rest-detail-rating" class="font-extrabold text-xl text-amber-400">★ 4.8</span>
+              <span class="text-[10px] block text-slate-300">Ratings</span>
+            </div>
+            <div class="w-px h-8 bg-white/20"></div>
+            <div>
+              <span id="rest-detail-time" class="font-extrabold text-xl text-white">25 mins</span>
+              <span class="text-[10px] block text-slate-300">Delivery Time</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Menu Section -->
+      <div id="rest-detail-menu"></div>
+    </div>
+
+    <!-- 4. CART VIEW -->
+    <div id="view-cart" class="view-container hidden">
+      <h1 class="font-extrabold text-3xl text-slate-800 dark:text-white mb-6">Your Shopping Cart</h1>
+      <div id="cart-page-content"></div>
+    </div>
+
+    <!-- 5. CHECKOUT VIEW -->
+    <div id="view-checkout" class="view-container hidden">
+      <h1 class="font-extrabold text-3xl text-slate-800 dark:text-white mb-6">Checkout & Delivery</h1>
+      <div id="checkout-page-content"></div>
+    </div>
+
+    <!-- 6. ORDER TRACKING VIEW -->
+    <div id="view-tracking" class="view-container hidden">
+      <div id="tracking-page-content"></div>
+    </div>
+
+    <!-- 7. PROFILE VIEW -->
+    <div id="view-profile" class="view-container hidden">
+      <div id="profile-page-content"></div>
+    </div>
+
+    <!-- 8. ADMIN DASHBOARD -->
+    <div id="view-admin-dashboard" class="view-container hidden">
+      <h1 class="font-extrabold text-3xl text-slate-800 dark:text-white mb-6">Admin Control Panel</h1>
+      <div id="admin-page-content"></div>
+    </div>
+
+    <!-- 9. RESTAURANT DASHBOARD -->
+    <div id="view-restaurant-dashboard" class="view-container hidden">
+      <h1 class="font-extrabold text-3xl text-slate-800 dark:text-white mb-6">Restaurant Kitchen Desk</h1>
+      <div id="restaurant-dash-content"></div>
+    </div>
+
+    <!-- 10. DELIVERY DASHBOARD -->
+    <div id="view-delivery-dashboard" class="view-container hidden">
+      <h1 class="font-extrabold text-3xl text-slate-800 dark:text-white mb-6">Delivery Partner Portal</h1>
+      <div id="delivery-dash-content"></div>
+    </div>
+
+  </main>
+
+  <!-- SLIDE-OVER CART DRAWER -->
+  <div id="cart-drawer" class="hidden fixed inset-0 z-50 overflow-hidden">
+    <div onclick="App.closeCartDrawer()" class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"></div>
+    <div class="absolute inset-y-0 right-0 max-w-full flex pl-10">
+      <div class="w-screen max-w-md bg-white dark:bg-slate-900 shadow-2xl flex flex-col justify-between p-6">
+        <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+          <h3 class="font-extrabold text-xl text-slate-800 dark:text-white flex items-center gap-2">
+            <i class="fa-solid fa-bag-shopping text-orange-500"></i> Your Order
+          </h3>
+          <button onclick="App.closeCartDrawer()" class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-400">✕</button>
+        </div>
+
+        <div id="cart-drawer-items" class="flex-1 overflow-y-auto py-4 space-y-3"></div>
+
+        <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+          <div class="flex justify-between font-bold text-sm text-slate-600 dark:text-slate-300">
+            <span>Subtotal</span>
+            <span id="drawer-subtotal">₹0</span>
+          </div>
+          <div class="flex justify-between font-black text-lg text-slate-900 dark:text-white">
+            <span>Grand Total</span>
+            <span id="drawer-grand-total">₹0</span>
+          </div>
+          <button onclick="App.navigateTo('#cart')" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-extrabold py-3.5 rounded-2xl shadow-xl transition">
+            View Cart & Checkout →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ITEM CUSTOMIZATION MODAL -->
+  <div id="customization-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div onclick="App.closeCustomizationModal()" class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
+    <div id="customization-modal-content" class="relative bg-white dark:bg-slate-900 rounded-3xl p-6 max-w-md w-full shadow-2xl z-10 border border-slate-200 dark:border-slate-800"></div>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div onclick="App.closeAuthModal()" class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
+    <div class="relative bg-white dark:bg-slate-900 rounded-3xl p-8 max-w-md w-full shadow-2xl z-10 border border-slate-200 dark:border-slate-800 text-center">
+      <h3 class="font-extrabold text-2xl text-slate-800 dark:text-white mb-2">Welcome to FoodExpress</h3>
+      <p class="text-xs text-slate-500 mb-6">Enter your details to sign in or create an account</p>
+
+      <form onsubmit="event.preventDefault(); window.authManager.login(document.getElementById('auth-email').value, '123456'); App.closeAuthModal();" class="space-y-4 text-left">
+        <div>
+          <label class="text-xs font-bold text-slate-600 dark:text-slate-400 block mb-1">Email Address</label>
+          <input id="auth-email" type="email" value="alex.morgan@example.com" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold outline-none focus:border-orange-500">
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-600 dark:text-slate-400 block mb-1">Password</label>
+          <input type="password" value="password123" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold outline-none focus:border-orange-500">
+        </div>
+        <button type="submit" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-extrabold py-3.5 rounded-2xl shadow-xl transition">
+          Sign In
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- FLOATING MOBILE CART BAR -->
+  <div id="floating-mobile-cart" class="hidden sm:hidden fixed bottom-4 left-4 right-4 z-40 bg-orange-500 text-white p-4 rounded-2xl shadow-2xl flex items-center justify-between cursor-pointer" onclick="App.navigateTo('#cart')">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center font-bold">
+        <i class="fa-solid fa-basket-shopping"></i>
+      </div>
+      <div>
+        <span id="floating-cart-count" class="font-extrabold text-sm block">1 Item</span>
+        <span id="floating-cart-price" class="text-xs text-orange-100">₹499</span>
+      </div>
+    </div>
+    <span class="font-extrabold text-xs uppercase tracking-wider flex items-center gap-1">View Cart <i class="fa-solid fa-chevron-right text-[10px]"></i></span>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-900 text-slate-400 text-xs py-12 mt-16 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div class="space-y-3">
+        <div class="flex items-center gap-2 text-white font-black text-xl">
+          <i class="fa-solid fa-motorcycle text-orange-500"></i> FoodExpress
+        </div>
+        <p class="leading-relaxed">India's premium online food delivery platform. Order delicious meals from top restaurants with lightning fast delivery.</p>
+      </div>
+      <div>
+        <h4 class="font-bold text-white text-sm mb-3">Quick Links</h4>
+        <ul class="space-y-2">
+          <li><a href="#home" class="hover:text-orange-500 transition">Home</a></li>
+          <li><a href="#restaurants" class="hover:text-orange-500 transition">All Restaurants</a></li>
+          <li><a href="#cart" class="hover:text-orange-500 transition">My Cart</a></li>
+          <li><a href="#profile" class="hover:text-orange-500 transition">User Profile</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="font-bold text-white text-sm mb-3">Dashboards</h4>
+        <ul class="space-y-2">
+          <li><a href="#admin-dashboard" class="hover:text-orange-500 transition">Admin Dashboard</a></li>
+          <li><a href="#restaurant-dashboard" class="hover:text-orange-500 transition">Restaurant Desk</a></li>
+          <li><a href="#delivery-dashboard" class="hover:text-orange-500 transition">Delivery Partner</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="font-bold text-white text-sm mb-3">Install App</h4>
+        <p class="mb-3">Get the FoodExpress mobile app for exclusive discounts.</p>
+        <div class="flex gap-2">
+          <button class="px-3 py-2 bg-slate-800 rounded-xl font-semibold text-white hover:bg-slate-700 transition">App Store</button>
+          <button class="px-3 py-2 bg-slate-800 rounded-xl font-semibold text-white hover:bg-slate-700 transition">Google Play</button>
+        </div>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pt-6 border-t border-slate-800 text-center">
+      <p>© 2026 FoodExpress Inc. All rights reserved. Crafted with passion.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/tracking.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
